@@ -561,7 +561,8 @@
  <div class="field"><label>Do dnia</label><input type="date" id="lTo" class="input" required onchange="updateLeavePreview()" /></div>
  </div>
  <div id="leaveDaysPreview" style="padding:8px 11px;border-radius:11px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:800;margin-bottom:8px;"></div>
- <div id="leaveConflictPreview" style="display:none;padding:8px 11px;border-radius:11px;background:var(--danger-soft);color:var(--danger);font-size:12px;font-weight:800;margin-bottom:11px;"></div>
+ <div id="leaveConflictPreview" style="display:none;padding:9px 12px;border-radius:11px;background:var(--danger-soft);border:1px solid rgba(220,38,38,0.4);color:var(--danger);font-size:12px;font-weight:800;margin-bottom:8px;"></div>
+ <div id="leaveSingleOwnerPreview" style="display:none;padding:8px 11px;border-radius:11px;background:var(--warn-soft);border:1px solid rgba(217,119,6,0.35);color:var(--warn);font-size:12px;font-weight:700;margin-bottom:11px;"></div>
  <div class="row-2">
  <div class="field"><label>Zastępca (obowiązkowo)</label><select id="lDeputy" class="input" required></select></div>
  <div class="field">
@@ -741,12 +742,12 @@ function defaultState() {
  statusFilter: 'all',
  employees: [
  { id: 'emp_1', name: 'Szuchmilski-Biskupski Piotr', role: 'Kierownik logistyki', areas: ['Zarządzanie działem'], area: 'Zarządzanie działem', loc: 'PL', annual: 26, carry: 4 },
- { id: 'emp_2', name: 'Zalesiński Sebastian', role: 'Starszy Specjalista ds. Logistyki i Spraw Celnych', areas: ['Opakowania wielokrotnego użytku', 'Program Supply', 'SAP R/3'], area: 'Opakowania wielokrotnego użytku, Program Supply, SAP R/3', loc: 'PL', annual: 26, carry: 0 },
- { id: 'emp_3', name: 'Samol Ryszard', role: 'Starszy Specjalista ds. Logistyki i Spraw Celnych', areas: ['Cło i Eksport', 'Program Cenzartowicz', 'PUESC', 'Export poza UE', 'Import spoza UE', 'Intrastat', 'WNT (wewnątrzwspólnotowe nabycie towarów)', 'WDT (wewnątrzwspólnotowe dostawy towarów)'], area: 'Cło i Eksport', loc: 'PL', annual: 26, carry: 0 },
- { id: 'emp_4', name: 'Lisowska Joanna', role: 'Specjalista ds. Logistyki i Spraw Celnych', areas: ['Cło i Eksport', 'Program Cenzartowicz', 'PUESC', 'SAP GTS', 'Export poza UE'], area: 'Cło i Eksport', loc: 'PL', annual: 26, carry: 0 },
- { id: 'emp_5', name: 'Łuc Justyna', role: 'Specjalista ds. Logistyki i Spraw Celnych', areas: ['Opakowania wielokrotnego użytku', 'Program Supply', 'SAP R/3'], area: 'Opakowania wielokrotnego użytku', loc: 'PL', annual: 26, carry: 0 },
- { id: 'emp_6', name: 'Kuźnik Kamila', role: 'Specjalista ds. Logistyki i Spraw Celnych', areas: ['Magazyn i Wysyłki', 'Reklamacje', 'Zwroty towarów'], area: 'Magazyn i Wysyłki', loc: 'PL', annual: 26, carry: 0 },
- { id: 'emp_7', name: 'Kubiak Paweł', role: 'Referent ds. Logistyki', areas: ['Magazyn i Wysyłki', 'Zwroty towarów', 'Inwentaryzacja (dokumenty)'], area: 'Magazyn i Wysyłki', loc: 'PL', annual: 26, carry: 0 }
+ { id: 'emp_2', name: 'Zalesiński Sebastian', role: 'Starszy Specjalista ds. Logistyki i Spraw Celnych', areas: ['Cło i Eksport', 'Magazyn i Wysyłki', 'Program Cenzartowicz', 'PUESC', 'Export poza UE', 'Import spoza UE', 'Intrastat', 'Program Supply', 'SAP R/3', 'WNT (wewnątrzwspólnotowe nabycie towarów)', 'WDT (wewnątrzwspólnotowe dostawy towarów)'], area: 'Cło i Eksport', loc: 'PL', annual: 26, carry: 0 },
+ { id: 'emp_3', name: 'Samol Ryszard', role: 'Starszy Specjalista ds. Logistyki i Spraw Celnych', areas: ['Cło i Eksport', 'Magazyn i Wysyłki', 'Program Cenzartowicz', 'PUESC', 'SAP GTS', 'Export poza UE', 'Import spoza UE', 'Intrastat', 'SAP R/3', 'SAP S/4HANA', 'WNT (wewnątrzwspólnotowe nabycie towarów)', 'Reklamacje', 'Zwroty towarów', 'Inwentaryzacja (dokumenty)'], area: 'Cło i Eksport', loc: 'PL', annual: 26, carry: 0 },
+ { id: 'emp_4', name: 'Lisowska Joanna', role: 'Specjalista ds. Logistyki i Spraw Celnych', areas: ['Cło i Eksport', 'Opakowania wielokrotnego użytku', 'Program Cenzartowicz', 'PUESC', 'SAP GTS', 'Export poza UE', 'Import spoza UE', 'SAP R/3', 'WNT (wewnątrzwspólnotowe nabycie towarów)', 'WDT (wewnątrzwspólnotowe dostawy towarów)', 'Reklamacje', 'Zwroty towarów'], area: 'Cło i Eksport', loc: 'PL', annual: 26, carry: 0 },
+ { id: 'emp_5', name: 'Łuc Justyna', role: 'Specjalista ds. Logistyki i Spraw Celnych', areas: ['Cło i Eksport', 'Opakowania wielokrotnego użytku', 'Program Cenzartowicz', 'PUESC', 'SAP GTS', 'Export poza UE', 'Import spoza UE', 'SAP R/3', 'WNT (wewnątrzwspólnotowe nabycie towarów)', 'WDT (wewnątrzwspólnotowe dostawy towarów)', 'Reklamacje', 'Zwroty towarów'], area: 'Cło i Eksport', loc: 'PL', annual: 26, carry: 0 },
+ { id: 'emp_6', name: 'Kuźnik Kamila', role: 'Specjalista ds. Logistyki i Spraw Celnych', areas: [], area: '', loc: 'PL', annual: 26, carry: 0 },
+ { id: 'emp_7', name: 'Kubiak Paweł', role: 'Referent ds. Logistyki', areas: ['Opakowania wielokrotnego użytku', 'Magazyn i Wysyłki', 'SAP R/3', 'WNT (wewnątrzwspólnotowe nabycie towarów)'], area: 'Opakowania wielokrotnego użytku', loc: 'PL', annual: 26, carry: 0 }
  ],
  leaves: []
  };
@@ -856,32 +857,138 @@ function getEmpStats(emp, year = 2027) {
  return { carry, annual, pool, approved, planned, otherDays, remaining };
 }
 
+function nextWorkdayISO(iso) {
+ const d = new Date(iso + 'T00:00:00');
+ d.setDate(d.getDate() + 1);
+ while (isNonWorkingDay(toISO(d), d)) {
+ d.setDate(d.getDate() + 1);
+ }
+ return toISO(d);
+}
+
+function analyzeCoverageForLeaves(leavesList = state.leaves, employeesList = state.employees) {
+ const activeLeaves = leavesList.filter(l => l && l.type !== 'HO' && l.from && l.to && l.from <= l.to);
+ if (!activeLeaves.length || !employeesList.length) {
+ return { critical: [], singleOwner: [], byDate: {} };
+ }
+
+ const allAreas = [];
+ employeesList.forEach(e => {
+ getEmpAreas(e).forEach(a => {
+ if (!allAreas.includes(a)) allAreas.push(a);
+ });
+ });
+
+ const dateSet = new Set();
+ activeLeaves.forEach(l => {
+ let cur = new Date(l.from + 'T00:00:00');
+ const end = new Date(l.to + 'T00:00:00');
+ while (cur <= end) {
+ const iso = toISO(cur);
+ if (!isNonWorkingDay(iso, cur)) dateSet.add(iso);
+ cur.setDate(cur.getDate() + 1);
+ }
+ });
+
+ const sortedDates = Array.from(dateSet).sort();
+ const byDate = {};
+ const rawDaily = [];
+
+ sortedDates.forEach(iso => {
+ const absentEmps = employeesList.filter(e =>
+ activeLeaves.some(l => l.empId === e.id && l.from <= iso && l.to >= iso)
+ );
+ if (!absentEmps.length) return;
+ const absentIds = new Set(absentEmps.map(e => e.id));
+
+ const multiUncovered = [];
+ const singleUncovered = [];
+
+ allAreas.forEach(area => {
+ const qualified = employeesList.filter(e => getEmpAreas(e).includes(area));
+ if (!qualified.length) return;
+ const absentQual = qualified.filter(e => absentIds.has(e.id));
+ if (!absentQual.length) return;
+ const presentQual = qualified.filter(e => !absentIds.has(e.id));
+
+ // Warunek krytyczny: w danym dniu nie ma co najmniej 1 osoby posiadającej tę kompetencję (presentQual.length < 1)
+ if (presentQual.length < 1) {
+ if (absentEmps.length >= 2) {
+ multiUncovered.push({
+ area,
+ absentNames: absentQual.map(e => e.name)
+ });
+ } else {
+ singleUncovered.push({
+ area,
+ absentNames: absentQual.map(e => e.name)
+ });
+ }
+ }
+ });
+
+ if (multiUncovered.length || singleUncovered.length) {
+ byDate[iso] = {
+ absentEmps: absentEmps.map(e => e.name),
+ multiAreas: multiUncovered.map(x => x.area),
+ singleAreas: singleUncovered.map(x => x.area)
+ };
+ }
+
+ if (multiUncovered.length) {
+ const allAbsentNames = absentEmps.map(e => e.name);
+ const areasList = multiUncovered.map(x => x.area);
+ rawDaily.push({
+ kind: 'critical',
+ date: iso,
+ absentNames: allAbsentNames,
+ areas: areasList,
+ sig: allAbsentNames.join('|') + '::' + areasList.join('|')
+ });
+ }
+
+ if (singleUncovered.length) {
+ const allAbsentNames = absentEmps.map(e => e.name);
+ const areasList = singleUncovered.map(x => x.area);
+ rawDaily.push({
+ kind: 'single',
+ date: iso,
+ absentNames: allAbsentNames,
+ areas: areasList,
+ sig: allAbsentNames.join('|') + '::' + areasList.join('|')
+ });
+ }
+ });
+
+ // Grupowanie kolejnych dni roboczych o identycznym zestawie nieobecnych i brakujących kompetencji
+ const merged = [];
+ rawDaily.forEach(item => {
+ const prev = merged[merged.length - 1];
+ if (prev && prev.kind === item.kind && prev.sig === item.sig && nextWorkdayISO(prev.to) === item.date) {
+ prev.to = item.date;
+ prev.days += 1;
+ } else {
+ merged.push({
+ kind: item.kind,
+ from: item.date,
+ to: item.date,
+ days: 1,
+ absentNames: item.absentNames,
+ areas: item.areas,
+ sig: item.sig
+ });
+ }
+ });
+
+ return {
+ critical: merged.filter(x => x.kind === 'critical'),
+ singleOwner: merged.filter(x => x.kind === 'single'),
+ byDate
+ };
+}
+
 function detectLeaveConflicts() {
- const conflicts = [];
- const empsById = Object.fromEntries(state.employees.map(e => [e.id, e]));
- const leaves = state.leaves;
- for (let i = 0; i < leaves.length; i++) {
- for (let j = i + 1; j < leaves.length; j++) {
- const a = leaves[i], b = leaves[j];
- if (a.empId === b.empId) continue;
- if (a.type === 'HO' || b.type === 'HO') continue;
- const ea = empsById[a.empId], eb = empsById[b.empId];
- if (!ea || !eb) continue;
- const areasA = getEmpAreas(ea);
- const areasB = getEmpAreas(eb);
- const shared = areasA.filter(x => areasB.includes(x));
- if (!shared.length) continue;
- const start = a.from > b.from ? a.from : b.from;
- const end = a.to < b.to ? a.to : b.to;
- if (start <= end) {
- const areaSummary = shared.length <= 4
- ? shared.join(', ')
- : `${shared.slice(0, 3).join(', ')} (+${shared.length - 3} inne)`;
- conflicts.push({ area: areaSummary, fullAreas: shared.join(', '), empA: ea.name, empB: eb.name, from: start, to: end });
- }
- }
- }
- return conflicts;
+ return analyzeCoverageForLeaves(state.leaves, state.employees).critical;
 }
 
 function getLeaveForEmpOnDate(empId, iso) {
@@ -891,7 +998,24 @@ function getLeaveForEmpOnDate(empId, iso) {
 function toggleLeaveApproval(id) {
  const l = state.leaves.find(x => x.id === id);
  if (!l) return;
- l.status = l.status === 'approved' ? 'planned' : 'approved';
+ const nextStatus = l.status === 'approved' ? 'planned' : 'approved';
+ if (nextStatus === 'approved' && l.type !== 'HO') {
+ const { critInRange } = evaluateCandidateLeave(l);
+ if (critInRange.length) {
+ const lines = critInRange.map(g => {
+ const dt = g.from === g.to ? fmtDate(g.from) : `${fmtDate(g.from)} – ${fmtDate(g.to)}`;
+ return `• ${dt}: ${g.areas.join(', ')} (nieobecni: ${g.absentNames.join(', ')})`;
+ }).join('\n');
+ const ok = confirm(
+ `⚠️ KOMUNIKAT — BRAK MINIMALNEJ OBSADY (0 OSÓB Z KOMPETENCJĄ)!\n\n` +
+ `Zatwierdzenie tego urlopu sprawi, że w poniższych dniach nie będzie ani 1 osoby z wymaganymi kompetencjami:\n` +
+ `${lines}\n\n` +
+ `Czy mimo to zatwierdzić urlop?`
+ );
+ if (!ok) return;
+ }
+ }
+ l.status = nextStatus;
  saveState();
  renderAll();
  showToast(l.status === 'approved' ? 'Urlop zatwierdzony' : 'Cofnięto do zaplanowanych');
@@ -999,7 +1123,9 @@ function renderApp() {
  const anchor = new Date(state.anchor + 'T00:00:00');
  const y = anchor.getFullYear();
  const m = anchor.getMonth();
- const conflicts = detectLeaveConflicts();
+ const covReport = analyzeCoverageForLeaves(state.leaves, state.employees);
+ const conflicts = covReport.critical;
+ const singleGaps = covReport.singleOwner;
  const empsById = Object.fromEntries(state.employees.map(e => [e.id, e]));
 
  let periodLabel = '';
@@ -1024,9 +1150,19 @@ function renderApp() {
 
  const legend = Object.entries(LEAVE_TYPES).map(([k, v]) => `<span class="badge ${v.cls}">${v.short} – ${v.label}</span>`).join(' ');
 
+ const formatGapLine = g => {
+ const dtStr = g.from === g.to ? fmtDate(g.from) : `${fmtDate(g.from)} – ${fmtDate(g.to)}`;
+ const arStr = g.areas.length <= 5 ? g.areas.join(', ') : `${g.areas.slice(0, 4).join(', ')} (+${g.areas.length - 4} inne)`;
+ return `• <strong>${dtStr}</strong> (${g.days} d. rob.) — brak obsady (0 osób) dla: <strong>${esc(arStr)}</strong> <em>[nieobecni: ${esc(g.absentNames.join(', '))}]</em>`;
+ };
+
+ const singleNoticeHtml = singleGaps.length
+ ? `<div style="margin-top:8px;padding:9px 12px;border-radius:12px;background:var(--warn-soft);border:1px solid rgba(217,119,6,0.35);color:var(--warn);font-size:12px;font-weight:700;">Uwaga (kompetencje 1-osobowe — 0 osób na zastępstwie):<br>${singleGaps.map(formatGapLine).join('<br>')}</div>`
+ : '';
+
  const conflictBanner = conflicts.length
- ? `<div class="alert-banner">Strażnik obsady – wykryto kolizje w obszarach krytycznych:<br>${conflicts.map(c => `• <strong>${esc(c.area)}</strong>: ${esc(c.empA)} oraz ${esc(c.empB)} (${fmtDate(c.from)} – ${fmtDate(c.to)})`).join('<br>')}</div>`
- : `<div class="alert-banner ok">Strażnik obsady: Brak kolizji urlopowych w obszarach krytycznych działu.</div>`;
+ ? `<div class="alert-banner">ALARM KOMPETENCJI — w poniższych dniach nie ma co najmniej 1 osoby posiadającej wymagane kompetencje (0 obecnych w pracy):<br>${conflicts.map(formatGapLine).join('<br>')}${singleNoticeHtml}</div>`
+ : `<div class="alert-banner ok">Strażnik kompetencji: W każdym dniu zaplanowanych urlopów obecna jest co najmniej 1 osoba dla każdej kompetencji działu.${singleNoticeHtml}</div>`;
 
  const monthChips = tab === 'month' ? `
  <div class="scroll-row" style="margin-top:10px;">
@@ -1167,7 +1303,13 @@ function renderApp() {
  const wk = d.getDay() === 0 || d.getDay() === 6;
  const hol = PL_HOLIDAYS_2027[iso];
  const cls = hol ? 'gantt-holiday' : (wk ? 'gantt-weekend' : '');
- return `<th class="${cls} ${iso===today?'gantt-today':''}" title="${hol ? esc(hol) : ''}">${d.getDate()}<br><span style="font-size:9px;opacity:0.75;">${dn[d.getDay()]}</span></th>`;
+ const dayGap = covReport.byDate[iso];
+ const hasCritGap = dayGap && dayGap.multiAreas && dayGap.multiAreas.length > 0;
+ const thTitle = hasCritGap
+ ? `ALARM (0 osób): ${dayGap.multiAreas.join(', ')}`
+ : (hol ? hol : '');
+ const thStyle = hasCritGap ? 'background:var(--danger-soft);color:var(--danger);font-weight:900;' : '';
+ return `<th class="${cls} ${iso===today?'gantt-today':''}" style="${thStyle}" title="${esc(thTitle)}">${d.getDate()}${hasCritGap ? '!' : ''}<br><span style="font-size:9px;opacity:0.75;">${dn[d.getDay()]}</span></th>`;
  }).join('')}
  <th>Dni w okr.</th>
  </tr>
@@ -1393,6 +1535,14 @@ function deleteCurrentEmp() {
 /* =========================================================
  LEAVE CRUD
  ========================================================= */
+function evaluateCandidateLeave(candidate) {
+ const simLeaves = state.leaves.filter(x => x.id !== candidate.id).concat([candidate]);
+ const report = analyzeCoverageForLeaves(simLeaves, state.employees);
+ const critInRange = report.critical.filter(g => g.from <= candidate.to && g.to >= candidate.from);
+ const singleInRange = report.singleOwner.filter(g => g.from <= candidate.to && g.to >= candidate.from);
+ return { critInRange, singleInRange };
+}
+
 function updateLeavePreview() {
  const editId = document.getElementById('lId').value;
  const empId = document.getElementById('lEmp').value;
@@ -1401,10 +1551,12 @@ function updateLeavePreview() {
  const to = document.getElementById('lTo').value;
  const box = document.getElementById('leaveDaysPreview');
  const cBox = document.getElementById('leaveConflictPreview');
+ const sBox = document.getElementById('leaveSingleOwnerPreview');
  if (!box) return;
  if (!from || !to || to < from) {
  box.textContent = 'Wybierz poprawny zakres dat.';
  if (cBox) cBox.style.display = 'none';
+ if (sBox) sBox.style.display = 'none';
  return;
  }
  const wd = workdaysBetween(from, to);
@@ -1417,27 +1569,33 @@ function updateLeavePreview() {
  }
  box.textContent = info;
 
- if (cBox && emp && type !== 'HO') {
- const myAreas = getEmpAreas(emp);
- const hits = [];
- state.leaves.forEach(other => {
- if (other.id === editId || other.empId === empId || other.type === 'HO') return;
- if (other.from > to || other.to < from) return;
- const otherEmp = state.employees.find(x => x.id === other.empId);
- if (!otherEmp) return;
- const shared = myAreas.filter(a => getEmpAreas(otherEmp).includes(a));
- if (shared.length) {
- hits.push(`${otherEmp.name} (${shared.slice(0, 2).join(', ')}${shared.length > 2 ? ' +' + (shared.length - 2) : ''})`);
- }
- });
- if (hits.length) {
+ if (emp && type !== 'HO') {
+ const { critInRange, singleInRange } = evaluateCandidateLeave({ id: editId || '__preview__', empId, type, from, to });
+ if (cBox) {
+ if (critInRange.length) {
  cBox.style.display = 'block';
- cBox.textContent = `Uwaga — kolizja w obszarze krytycznym z: ${hits.join('; ')}`;
+ cBox.innerHTML = `UWAGA — BRAK OBSADY KOMPETENCJI (0 osób w pracy!):<br>` + critInRange.map(g => {
+ const dt = g.from === g.to ? fmtDate(g.from) : `${fmtDate(g.from)} – ${fmtDate(g.to)}`;
+ return `• <strong>${dt}</strong>: brak obsady dla <strong>${esc(g.areas.join(', '))}</strong> (nieobecni: ${esc(g.absentNames.join(', '))})`;
+ }).join('<br>');
  } else {
  cBox.style.display = 'none';
  }
- } else if (cBox) {
- cBox.style.display = 'none';
+ }
+ if (sBox) {
+ if (singleInRange.length) {
+ sBox.style.display = 'block';
+ sBox.innerHTML = `Informacja (kompetencja 1-osobowa — 0 osób na zastępstwie):<br>` + singleInRange.map(g => {
+ const dt = g.from === g.to ? fmtDate(g.from) : `${fmtDate(g.from)} – ${fmtDate(g.to)}`;
+ return `• <strong>${dt}</strong>: <strong>${esc(g.areas.join(', '))}</strong>`;
+ }).join('<br>');
+ } else {
+ sBox.style.display = 'none';
+ }
+ }
+ } else {
+ if (cBox) cBox.style.display = 'none';
+ if (sBox) sBox.style.display = 'none';
  }
 }
 
@@ -1499,6 +1657,23 @@ function saveLeave(e) {
  status: document.getElementById('lStatus').value,
  note: document.getElementById('lNote').value.trim()
  };
+ if (payload.type !== 'HO') {
+ const { critInRange } = evaluateCandidateLeave(payload);
+ if (critInRange.length) {
+ const lines = critInRange.map(g => {
+ const dt = g.from === g.to ? fmtDate(g.from) : `${fmtDate(g.from)} – ${fmtDate(g.to)}`;
+ return `• ${dt}: ${g.areas.join(', ')} (nieobecni: ${g.absentNames.join(', ')})`;
+ }).join('\n');
+ const ok = confirm(
+ `⚠️ KOMUNIKAT — BRAK MINIMALNEJ OBSADY (0 OSÓB Z KOMPETENCJĄ)!\n\n` +
+ `W wybranym terminie wszyscy pracownicy z poniższymi kompetencjami będą nieobecni (nie pozostaje ani 1 osoba w pracy):\n` +
+ `${lines}\n\n` +
+ `Czy mimo tego chcesz zapisać ten urlop?`
+ );
+ if (!ok) return;
+ }
+ }
+
  if (id) {
  const idx = state.leaves.findIndex(x => x.id === id);
  if (idx > -1) state.leaves[idx] = payload;
