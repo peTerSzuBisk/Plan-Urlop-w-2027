@@ -896,11 +896,17 @@ function analyzeCoverageForLeaves(leavesList = state.leaves, employeesList = sta
  const rawDaily = [];
 
  sortedDates.forEach(iso => {
- const absentEmps = employeesList.filter(e =>
- activeLeaves.some(l => l.empId === e.id && l.from <= iso && l.to >= iso)
+ const dayLeaves = activeLeaves.filter(l => l.from <= iso && l.to >= iso);
+ if (!dayLeaves.length) return;
+ const absentIds = new Set(dayLeaves.map(l => l.empId));
+ const unapprovedAbsentIds = new Set(
+ dayLeaves.filter(l => l.status !== 'approved').map(l => l.empId)
  );
+ // Jeśli wszystkie nieobecności w danym dniu są już zaakceptowane (approved), alarm znika
+ if (!unapprovedAbsentIds.size) return;
+
+ const absentEmps = employeesList.filter(e => absentIds.has(e.id));
  if (!absentEmps.length) return;
- const absentIds = new Set(absentEmps.map(e => e.id));
 
  const multiUncovered = [];
  const singleUncovered = [];
@@ -910,6 +916,10 @@ function analyzeCoverageForLeaves(leavesList = state.leaves, employeesList = sta
  if (!qualified.length) return;
  const absentQual = qualified.filter(e => absentIds.has(e.id));
  if (!absentQual.length) return;
+ // Alarm dotyczy wyłącznie obszarów, w których przynajmniej jedna nieobecna osoba ma jeszcze niezaakceptowany wniosek
+ const hasUnapprovedForArea = absentQual.some(e => unapprovedAbsentIds.has(e.id));
+ if (!hasUnapprovedForArea) return;
+
  const presentQual = qualified.filter(e => !absentIds.has(e.id));
 
  // Warunek krytyczny: w danym dniu nie ma co najmniej 1 osoby posiadającej tę kompetencję (presentQual.length < 1)
@@ -1537,7 +1547,8 @@ function deleteCurrentEmp() {
  LEAVE CRUD
  ========================================================= */
 function evaluateCandidateLeave(candidate) {
- const simLeaves = state.leaves.filter(x => x.id !== candidate.id).concat([candidate]);
+ const simCandidate = { ...candidate, status: 'planned' };
+ const simLeaves = state.leaves.filter(x => x.id !== candidate.id).concat([simCandidate]);
  const report = analyzeCoverageForLeaves(simLeaves, state.employees);
  const critInRange = report.critical.filter(g => g.from <= candidate.to && g.to >= candidate.from);
  const singleInRange = report.singleOwner.filter(g => g.from <= candidate.to && g.to >= candidate.from);
