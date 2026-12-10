@@ -872,10 +872,11 @@ function analyzeCoverageForLeaves(leavesList = state.leaves, employeesList = sta
  return { critical: [], singleOwner: [], byDate: {} };
  }
 
+ const EXCLUDED_ALARM_AREAS = ['Zarządzanie działem'];
  const allAreas = [];
  employeesList.forEach(e => {
  getEmpAreas(e).forEach(a => {
- if (!allAreas.includes(a)) allAreas.push(a);
+ if (!EXCLUDED_ALARM_AREAS.includes(a) && !allAreas.includes(a)) allAreas.push(a);
  });
  });
 
