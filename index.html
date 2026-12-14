@@ -749,6 +749,7 @@ function defaultState() {
  tab: 'month',
  anchor: '2027-01-01',
  statusFilter: 'all',
+ empFilter: 'all',
  employees: [
  { id: 'emp_1', name: 'Szuchmilski-Biskupski Piotr', role: 'Kierownik logistyki', areas: ['Zarządzanie działem'], area: 'Zarządzanie działem', loc: 'PL', annual: 26, carry: 4 },
  { id: 'emp_2', name: 'Zalesiński Sebastian', role: 'Starszy Specjalista ds. Logistyki i Spraw Celnych', areas: ['Cło i Eksport', 'Magazyn i Wysyłki', 'Program Cenzartowicz', 'PUESC', 'Export poza UE', 'Import spoza UE', 'Intrastat', 'Program Supply', 'SAP R/3', 'WNT (wewnątrzwspólnotowe nabycie towarów)', 'WDT (wewnątrzwspólnotowe dostawy towarów)'], area: 'Cło i Eksport', loc: 'PL', annual: 26, carry: 0 },
@@ -819,6 +820,19 @@ function setTab(t) {
  state.tab = t;
  saveState();
  renderAll();
+}
+function setEmpFilter(empId) {
+ state.empFilter = empId || 'all';
+ saveState();
+ renderAll();
+}
+function getSelectedEmployee() {
+ if (!state.empFilter || state.empFilter === 'all') return null;
+ return state.employees.find(e => e.id === state.empFilter) || null;
+}
+function getVisibleEmployees() {
+ const sel = getSelectedEmployee();
+ return sel ? [sel] : state.employees;
 }
 function handleFab() {
  if (state.tab === 'team') openEmpModal();
@@ -1045,15 +1059,19 @@ function toggleLeaveApproval(id) {
  showToast(l.status === 'approved' ? 'Urlop zatwierdzony' : 'Cofnięto do zaplanowanych');
 }
 
-function renderBalanceTable(year = 2027) {
+function renderBalanceTable(year = 2027, empList = state.employees) {
+ const singleEmp = empList.length === 1 && state.employees.length > 1 ? empList[0] : null;
+ const titleText = singleEmp
+ ? `Saldo urlopowe na koniec roku ${year} – ${esc(singleEmp.name)}`
+ : `Saldo urlopowe na koniec roku ${year} (Podział na pracowników)`;
  return `
  <div class="card">
  <div class="card-head">
  <div>
- <div class="card-title">Saldo urlopowe na koniec roku ${year} (Podział na pracowników)</div>
+ <div class="card-title">${titleText}</div>
  <div class="card-sub">Automatyczne rozliczenie: Przeniesiony + Wymiar ${year} − Zatwierdzony − Zaplanowany (z wyłączeniem weekendów i świąt PL)</div>
  </div>
- <button class="btn btn-soft btn-sm" onclick="openEmpModal()">+ Dodaj pracownika</button>
+ <button class="btn btn-soft btn-sm no-print" onclick="openEmpModal()">+ Dodaj pracownika</button>
  </div>
  <div class="table-wrap">
  <table class="data-table">
@@ -1070,7 +1088,7 @@ function renderBalanceTable(year = 2027) {
  </tr>
  </thead>
  <tbody>
- ${state.employees.map(e => {
+ ${empList.map(e => {
  const st = getEmpStats(e, year);
  const badgeCls = st.remaining < 0 ? 'b-danger' : (st.remaining <= 4 ? 'b-warn' : 'b-ok');
  return `<tr>
@@ -1093,22 +1111,28 @@ function renderBalanceTable(year = 2027) {
  </div>`;
 }
 
-function renderMonthLeavesList(year, monthIdx) {
+function renderMonthLeavesList(year, monthIdx, empList = state.employees) {
  const mFrom = `${year}-${String(monthIdx + 1).padStart(2, '0')}-01`;
  const mTo = toISO(new Date(year, monthIdx + 1, 0));
  const empsById = Object.fromEntries(state.employees.map(e => [e.id, e]));
+ const allowedIds = new Set(empList.map(e => e.id));
+ const singleEmp = empList.length === 1 && state.employees.length > 1 ? empList[0] : null;
  const list = state.leaves
- .filter(l => l.from <= mTo && l.to >= mFrom)
+ .filter(l => allowedIds.has(l.empId) && l.from <= mTo && l.to >= mFrom)
  .sort((a, b) => a.from.localeCompare(b.from));
+
+ const headTitle = singleEmp
+ ? `Wnioski urlopowe: ${esc(singleEmp.name)} – ${MONTHS_PL[monthIdx]} ${year} (${list.length})`
+ : `Status wniosków w miesiącu: ${MONTHS_PL[monthIdx]} ${year} (${list.length})`;
 
  return `
  <div class="card">
  <div class="card-head">
  <div>
- <div class="card-title">Status wniosków w miesiącu: ${MONTHS_PL[monthIdx]} ${year} (${list.length})</div>
- <div class="card-sub">Kliknij wpis, aby edytować, lub zatwierdź jednym przyciskiem</div>
+ <div class="card-title">${headTitle}</div>
+ <div class="card-sub no-print">Kliknij wpis, aby edytować, lub zatwierdź jednym przyciskiem</div>
  </div>
- <button class="btn btn-primary btn-sm" onclick="openLeaveModal()">+ Dodaj urlop</button>
+ <button class="btn btn-primary btn-sm no-print" onclick="openLeaveModal()">+ Dodaj urlop</button>
  </div>
  <div class="item-list">
  ${list.length ? list.map(l => {
@@ -1130,7 +1154,7 @@ function renderMonthLeavesList(year, monthIdx) {
  ${l.note ? ` · <em>${esc(l.note)}</em>` : ''}
  </div>
  </div>
- <div style="display:flex;gap:6px;align-items:center;" onclick="event.stopPropagation()">
+ <div class="no-print" style="display:flex;gap:6px;align-items:center;" onclick="event.stopPropagation()">
  <button class="btn ${isApp ? 'btn-soft' : 'btn-ok'} btn-sm" onclick="toggleLeaveApproval('${l.id}')">
  ${isApp ? 'Cofnij zatw.' : 'Zatwierdź'}
  </button>
@@ -1162,9 +1186,12 @@ function renderApp() {
  else if (tab === 'quarter') periodLabel = `Q${Math.floor(m/3)+1} ${y}`;
  else periodLabel = `Rok ${y}`;
 
- // Global KPI summary for active year
+ const selectedEmp = getSelectedEmployee();
+ const visibleEmployees = getVisibleEmployees();
+
+ // KPI summary for active year (cały dział lub wybrany pracownik)
  let totPool = 0, totApproved = 0, totPlanned = 0;
- state.employees.forEach(e => {
+ visibleEmployees.forEach(e => {
  const st = getEmpStats(e, y);
  totPool += st.pool;
  totApproved += st.approved;
@@ -1199,14 +1226,38 @@ function renderApp() {
  ${MONTHS_PL.map((mn, idx) => `<button class="btn ${(y===2027 && idx===m) ? 'btn-primary' : 'btn-soft'} btn-sm" onclick="jumpToMonth(2027, ${idx})">${mn.slice(0,3)}</button>`).join('')}
  </div>${dec2026Info}` : '';
 
+ const empFilterBar = (tab === 'month' || tab === 'week' || tab === 'quarter' || tab === 'year') ? `
+ <div class="no-print" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;border-radius:13px;background:var(--glass-input);border:1px solid var(--border);">
+ <label for="empViewSelect" style="font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap;">Widok pracownika:</label>
+ <select id="empViewSelect" class="input" style="max-width:340px;padding:6px 10px;font-size:12.5px;font-weight:800;" onchange="setEmpFilter(this.value)">
+ <option value="all" ${!selectedEmp ? 'selected' : ''}>Wszyscy pracownicy (cały dział – ${state.employees.length} osób)</option>
+ ${state.employees.map(e => `<option value="${e.id}" ${selectedEmp && selectedEmp.id === e.id ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}
+ </select>
+ ${selectedEmp ? `
+ <button class="btn btn-soft btn-sm" onclick="setEmpFilter('all')">Pokaż cały dział</button>
+ <button class="btn btn-soft btn-sm" onclick="window.print()">Drukuj / PDF dla kadr</button>
+ <button class="btn btn-soft btn-sm" onclick="exportLeavesCSV()">Eksport CSV dla kadr</button>
+ ` : ''}
+ </div>` : '';
+
+ const headerTitle = selectedEmp
+ ? `Plan Urlopów: ${esc(selectedEmp.name)} – ${periodLabel}`
+ : `Plan Urlopów Działu Logistyki – ${periodLabel}`;
+ const headerSub = selectedEmp
+ ? `${esc(selectedEmp.role)} · Paski ukośne = zaplanowany, pełny kolor = zatwierdzony`
+ : `Zespół: ${state.employees.length} osób · Paski ukośne = zaplanowany, pełny kolor = zatwierdzony`;
+ const poolLabel = selectedEmp
+ ? `Pula urlopowa pracownika (${y})`
+ : `Pula urlopowa działu (${y})`;
+
  const topHeader = `
  <div class="card" style="margin-bottom:14px;">
  <div class="card-head">
  <div>
- <div class="card-title">Plan Urlopów Działu Logistyki – ${periodLabel}</div>
- <div class="card-sub">Zespół: ${state.employees.length} osób · Paski ukośne = zaplanowany, pełny kolor = zatwierdzony</div>
+ <div class="card-title">${headerTitle}</div>
+ <div class="card-sub">${headerSub}</div>
  </div>
- <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+ <div class="no-print" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
  <button class="btn btn-soft btn-sm" onclick="shiftAnchor(-1)">&lt;</button>
  <strong style="font-size:13px;min-width:115px;text-align:center;">${periodLabel}</strong>
  <button class="btn btn-soft btn-sm" onclick="shiftAnchor(1)">&gt;</button>
@@ -1214,8 +1265,10 @@ function renderApp() {
  </div>
  </div>
 
+ ${empFilterBar}
+
  <div class="kpi-grid-4" style="margin-bottom:10px;">
- <div class="kpi-box"><small>Pula urlopowa działu (${y})</small><strong class="num">${totPool} dni</strong></div>
+ <div class="kpi-box"><small>${poolLabel}</small><strong class="num">${totPool} dni</strong></div>
  <div class="kpi-box"><small>Urlopy zatwierdzone</small><strong class="num text-ok">${totApproved} dni</strong></div>
  <div class="kpi-box"><small>Urlopy zaplanowane</small><strong class="num text-warn">${totPlanned} dni</strong></div>
  <div class="kpi-box"><small>Saldo do wykorzystania (${y})</small><strong class="num text-info">${totRemaining} dni</strong></div>
@@ -1224,7 +1277,7 @@ function renderApp() {
  <div class="scroll-row">${legend}</div>
  ${monthChips}
  </div>
- ${conflictBanner}`;
+ ${selectedEmp ? '' : conflictBanner}`;
 
  if (tab === 'team') {
  return `
@@ -1345,7 +1398,7 @@ function renderApp() {
  </tr>
  </thead>
  <tbody>
- ${state.employees.map(e => {
+ ${visibleEmployees.map(e => {
  let periodDays = 0;
  const cells = dates.map(d => {
  const iso = toISO(d);
@@ -1374,8 +1427,8 @@ function renderApp() {
  </table>
  </div>
  </div>
- ${renderMonthLeavesList(y, m)}
- ${renderBalanceTable(y)}`;
+ ${renderMonthLeavesList(y, m, visibleEmployees)}
+ ${renderBalanceTable(y, visibleEmployees)}`;
  }
 
  if (tab === 'quarter') {
@@ -1396,7 +1449,7 @@ function renderApp() {
  </tr>
  </thead>
  <tbody>
- ${state.employees.map(e => {
+ ${visibleEmployees.map(e => {
  let qSum = 0;
  const cells = qMonths.map(qm => {
  const mFrom = `${y}-${String(qm+1).padStart(2,'0')}-01`;
@@ -1459,7 +1512,7 @@ function renderApp() {
  }).join('')}
  </div>
  </div>
- ${renderBalanceTable(y)}`;
+ ${renderBalanceTable(y, visibleEmployees)}`;
 }
 
 /* =========================================================
@@ -1657,7 +1710,8 @@ function openLeaveModal(id = '', presetEmp = '', presetDate = '') {
  } else {
  document.getElementById('leaveModalTitle').textContent = 'Nowy wpis w planie urlopów 2027';
  document.getElementById('btnDelLeave').style.display = 'none';
- if (presetEmp) document.getElementById('lEmp').value = presetEmp;
+ const defaultEmpId = presetEmp || (getSelectedEmployee()?.id || '');
+ if (defaultEmpId) document.getElementById('lEmp').value = defaultEmpId;
  if (state.employees.length > 1) {
  document.getElementById('lDeputy').value = state.employees.find(e => e.id !== document.getElementById('lEmp').value)?.id || state.employees[0].id;
  }
@@ -1750,18 +1804,26 @@ function exportSelfContainedHTML() {
 function exportLeavesCSV() {
  const sep = ';';
  const empsById = Object.fromEntries(state.employees.map(e => [e.id, e]));
+ const selEmp = getSelectedEmployee();
+ const targetEmps = selEmp ? [selEmp] : state.employees;
+ const allowedIds = new Set(targetEmps.map(e => e.id));
+ const activeYear = Number((state.anchor || '2027-01-01').slice(0, 4)) || 2027;
+ const headerTitle = selEmp
+ ? `BILANS URLOPOWY ${activeYear} - ${selEmp.name.toUpperCase()}`
+ : `BILANS URLOPOWY ${activeYear} - DZIAL LOGISTYKI`;
+
  const lines = [
- ['BILANS URLOPOWY 2027 - DZIAL LOGISTYKI'].join(sep),
- ['Pracownik', 'Stanowisko', 'Obszar', 'Zalegly_2026', 'Wymiar_2027', 'Pula_Razem', 'Zatwierdzone', 'Zaplanowane', 'Saldo_Koniec_2027'].join(sep)
+ [headerTitle].join(sep),
+ ['Pracownik', 'Stanowisko', 'Obszar', 'Zalegly', `Wymiar_${activeYear}`, 'Pula_Razem', 'Zatwierdzone', 'Zaplanowane', `Saldo_Koniec_${activeYear}`].join(sep)
  ];
- state.employees.forEach(e => {
- const st = getEmpStats(e, 2027);
+ targetEmps.forEach(e => {
+ const st = getEmpStats(e, activeYear);
  lines.push([e.name, e.role, e.area, st.carry, st.annual, st.pool, st.approved, st.planned, st.remaining].map(c => `"${String(c??'').replace(/"/g,'""')}"`).join(sep));
  });
  lines.push('');
- lines.push(['SZCZEGOLOWY HARMONOGRAM NIEOBECNOSCI 2027'].join(sep));
+ lines.push([`SZCZEGOLOWY HARMONOGRAM NIEOBECNOSCI`].join(sep));
  lines.push(['Pracownik', 'Rodzaj', 'Od', 'Do', 'Dni_Robocze', 'Status', 'Zastepca', 'Notatka'].join(sep));
- state.leaves.slice().sort((a,b) => a.from.localeCompare(b.from)).forEach(l => {
+ state.leaves.filter(l => allowedIds.has(l.empId)).slice().sort((a,b) => a.from.localeCompare(b.from)).forEach(l => {
  const emp = empsById[l.empId];
  const dep = empsById[l.deputyId];
  const lt = LEAVE_TYPES[l.type] || LEAVE_TYPES.UW;
@@ -1777,12 +1839,13 @@ function exportLeavesCSV() {
  ].map(c => `"${String(c??'').replace(/"/g,'""')}"`).join(sep));
  });
 
+ const safeEmpSlug = selEmp ? '_' + selEmp.name.replace(/[^A-Za-z0-9ĄĆĘŁŃÓŚŹŻąćęłńóśźż-]+/g, '_') : '';
  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
  const a = document.createElement('a');
  a.href = URL.createObjectURL(blob);
- a.download = `Plan_Urlopow_2027_Kadry_${todayISO(0)}.csv`;
+ a.download = `Plan_Urlopow_${activeYear}${safeEmpSlug}_Kadry_${todayISO(0)}.csv`;
  a.click();
- showToast('Pobrano raport Excel (CSV) dla kadr');
+ showToast(selEmp ? `Pobrano raport CSV dla: ${selEmp.name}` : 'Pobrano raport Excel (CSV) dla kadr');
 }
 
 function exportBackupJSON() {
