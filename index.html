@@ -310,6 +310,7 @@
  .lv-UW { background: #2563eb; color: #fff; font-weight: 800; }
  .lv-UZ { background: #7c3aed; color: #fff; font-weight: 800; }
  .lv-UZM { background: #db2777; color: #fff; font-weight: 800; }
+ .lv-US { background: #0d9488; color: #fff; font-weight: 800; }
  .areas-checklist {
  max-height: 205px; overflow-y: auto; border: 1px solid var(--border);
  border-radius: 12px; background: var(--glass-input); padding: 6px;
@@ -548,6 +549,7 @@
  <option value="UW">Urlop wypoczynkowy (UW)</option>
  <option value="UZ">Urlop na żądanie (UŻ)</option>
  <option value="UZM">Urlop / zasiłek macierzyński (UZM)</option>
+ <option value="US">Urlop za święto (US)</option>
  <option value="L4">Zwolnienie lekarskie (L4)</option>
  <option value="DEL">Delegacja służbowa (DEL)</option>
  <option value="SZK">Szkolenie (SZK)</option>
@@ -610,6 +612,7 @@ const LEAVE_TYPES = {
  UW: { label: 'Urlop wypoczynkowy', short: 'UW', cls: 'lv-UW', countsPool: true },
  UZ: { label: 'Urlop na żądanie', short: 'UŻ', cls: 'lv-UZ', countsPool: true },
  UZM: { label: 'Urlop / zasiłek macierzyński', short: 'UZM', cls: 'lv-UZM', countsPool: false },
+ US: { label: 'Urlop za święto', short: 'US', cls: 'lv-US', countsPool: false },
  L4: { label: 'Zwolnienie lekarskie', short: 'L4', cls: 'lv-L4', countsPool: false },
  DEL: { label: 'Delegacja służbowa', short: 'DEL', cls: 'lv-DEL', countsPool: false },
  SZK: { label: 'Szkolenie', short: 'SZK', cls: 'lv-SZK', countsPool: false },
@@ -1594,6 +1597,8 @@ function updateLeavePreview() {
  let info = `Liczba dni roboczych (bez weekendów i świąt PL): ${wd} dni.`;
  if (st && deducts) {
  info += ` Aktualne saldo pracownika: ${st.remaining} dni.`;
+ } else if (st && !deducts) {
+ info += ` Nie pomniejsza puli urlopowej (saldo bez zmian: ${st.remaining} dni).`;
  }
  box.textContent = info;
 
