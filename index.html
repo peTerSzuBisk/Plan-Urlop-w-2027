@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Plan Urlopów 2027 - Dział Logistyki</title>
+<title>Plan Urlopów 2026 / 2027 - Dział Logistyki</title>
 <style>
  :root {
  --radius: 20px;
@@ -420,7 +420,7 @@
  <div class="brand-badge">2027</div>
  <div>
  <div class="brand-title">Plan Urlopów 2027</div>
- <div class="brand-sub" id="topbarSub">Dział Logistyki i Spraw Celnych</div>
+ <div class="brand-sub" id="topbarSub">Grudzień 2026 – 2027 · Dział Logistyki</div>
  </div>
  </div>
 
@@ -677,19 +677,25 @@ function renderAreaBadges(emp, maxShow = 2, badgeCls = 'b-accent') {
  return `${shown}<span class="badge b-muted" style="margin:1px 2px;" title="${fullTitle}">+${areas.length - maxShow}</span>`;
 }
 
-const PL_HOLIDAYS_2027 = {
+const PL_HOLIDAYS = {
+ // Grudzień 2026 (zgodnie z ustawą o dniach wolnych od pracy i Kodeksem pracy)
+ '2026-12-24': 'Wigilia Bożego Narodzenia',
+ '2026-12-25': 'Boże Narodzenie (1. dzień)',
+ '2026-12-26': 'Boże Narodzenie (2. dzień — święto w sobotę, art. 130 § 2 KP)',
+ // Rok 2027 (wszystkie dni ustawowo wolne od pracy w RP)
  '2027-01-01': 'Nowy Rok',
  '2027-01-06': 'Święto Trzech Króli',
  '2027-03-28': 'Wielkanoc',
  '2027-03-29': 'Poniedziałek Wielkanocny',
- '2027-05-01': 'Święto Pracy',
+ '2027-05-01': 'Święto Pracy (sobota — art. 130 § 2 KP)',
  '2027-05-03': 'Święto Konstytucji 3 Maja',
  '2027-05-16': 'Zesłanie Ducha Świętego',
  '2027-05-27': 'Boże Ciało',
  '2027-08-15': 'Wniebowzięcie NMP',
  '2027-11-01': 'Wszystkich Świętych',
  '2027-11-11': 'Święto Niepodległości',
- '2027-12-25': 'Boże Narodzenie (1. dzień)',
+ '2027-12-24': 'Wigilia Bożego Narodzenia',
+ '2027-12-25': 'Boże Narodzenie (1. dzień — święto w sobotę, art. 130 § 2 KP)',
  '2027-12-26': 'Boże Narodzenie (2. dzień)'
 };
 
@@ -716,7 +722,7 @@ function uid(p) { return p + '_' + Math.random().toString(36).slice(2, 9); }
 function isNonWorkingDay(iso, dObj) {
  const wd = dObj.getDay();
  if (wd === 0 || wd === 6) return true;
- if (PL_HOLIDAYS_2027[iso]) return true;
+ if (PL_HOLIDAYS[iso]) return true;
  return false;
 }
 
@@ -843,8 +849,12 @@ function getEmpStats(emp, year = 2027) {
  let planned = 0;
  let otherDays = 0;
 
- state.leaves.filter(l => l.empId === emp.id && l.from.startsWith(String(year))).forEach(l => {
- const wd = workdaysBetween(l.from, l.to);
+ const yFrom = `${year}-01-01`;
+ const yTo = `${year}-12-31`;
+ state.leaves.filter(l => l.empId === emp.id && l.from <= yTo && l.to >= yFrom).forEach(l => {
+ const s = l.from > yFrom ? l.from : yFrom;
+ const en = l.to < yTo ? l.to : yTo;
+ const wd = workdaysBetween(s, en);
  if (LEAVE_TYPES[l.type]?.countsPool) {
  if (l.status === 'approved') approved += wd;
  else planned += wd;
@@ -1175,10 +1185,16 @@ function renderApp() {
  ? `<div class="alert-banner">ALARM KOMPETENCJI — w poniższych dniach nie ma co najmniej 1 osoby posiadającej wymagane kompetencje (0 obecnych w pracy):<br>${conflicts.map(formatGapLine).join('<br>')}${singleNoticeHtml}</div>`
  : `<div class="alert-banner ok">Strażnik kompetencji: W każdym dniu zaplanowanych urlopów obecna jest co najmniej 1 osoba dla każdej kompetencji działu.${singleNoticeHtml}</div>`;
 
+ const dec2026Info = (y === 2026 && m === 11) ? `
+ <div style="margin-top:10px;padding:8px 12px;border-radius:11px;background:var(--info-soft);border:1px solid rgba(37,99,235,0.28);color:var(--info);font-size:12px;font-weight:700;">
+ Dni ustawowo wolne w grudniu 2026 (Kodeks pracy / ustawa o dniach wolnych): <strong>24.12 (czw.) Wigilia Bożego Narodzenia</strong>, <strong>25.12 (pt.) Boże Narodzenie (1. dzień)</strong>, <strong>26.12 (sob.) Boże Narodzenie (2. dzień — święto w sobotę obniża wymiar czasu pracy o 8 godz., art. 130 § 2 KP)</strong>.
+ </div>` : '';
+
  const monthChips = tab === 'month' ? `
  <div class="scroll-row" style="margin-top:10px;">
- ${MONTHS_PL.map((mn, idx) => `<button class="btn ${idx===m ? 'btn-primary' : 'btn-soft'} btn-sm" onclick="jumpToMonth(${y}, ${idx})">${mn.slice(0,3)}</button>`).join('')}
- </div>` : '';
+ <button class="btn ${(y===2026 && m===11) ? 'btn-primary' : 'btn-soft'} btn-sm" onclick="jumpToMonth(2026, 11)">Gru 2026</button>
+ ${MONTHS_PL.map((mn, idx) => `<button class="btn ${(y===2027 && idx===m) ? 'btn-primary' : 'btn-soft'} btn-sm" onclick="jumpToMonth(2027, ${idx})">${mn.slice(0,3)}</button>`).join('')}
+ </div>${dec2026Info}` : '';
 
  const topHeader = `
  <div class="card" style="margin-bottom:14px;">
@@ -1250,7 +1266,7 @@ function renderApp() {
  const iso = state.anchor;
  const absent = state.employees.map(e => ({ e, lv: getLeaveForEmpOnDate(e.id, iso) })).filter(x => x.lv);
  const present = state.employees.filter(e => !getLeaveForEmpOnDate(e.id, iso));
- const hol = PL_HOLIDAYS_2027[iso];
+ const hol = PL_HOLIDAYS[iso];
 
  return topHeader + `
  ${hol ? `<div class="alert-banner" style="background:var(--info-soft);border-color:var(--info);color:var(--info);">Dzień ustawowo wolny od pracy: <strong>${esc(hol)}</strong></div>` : ''}
@@ -1312,7 +1328,7 @@ function renderApp() {
  ${dates.map(d => {
  const iso = toISO(d);
  const wk = d.getDay() === 0 || d.getDay() === 6;
- const hol = PL_HOLIDAYS_2027[iso];
+ const hol = PL_HOLIDAYS[iso];
  const cls = hol ? 'gantt-holiday' : (wk ? 'gantt-weekend' : '');
  const dayGap = covReport.byDate[iso];
  const hasCritGap = dayGap && dayGap.multiAreas && dayGap.multiAreas.length > 0;
@@ -1331,7 +1347,7 @@ function renderApp() {
  const cells = dates.map(d => {
  const iso = toISO(d);
  const nonWork = isNonWorkingDay(iso, d);
- const hol = PL_HOLIDAYS_2027[iso];
+ const hol = PL_HOLIDAYS[iso];
  const lv = getLeaveForEmpOnDate(e.id, iso);
  if (lv && !nonWork) {
  periodDays++;
